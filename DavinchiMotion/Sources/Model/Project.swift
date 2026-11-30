@@ -864,16 +864,22 @@ struct StructureKey: Equatable {
 
 extension Project {
     var structureKey: StructureKey {
-        StructureKey(
-            width: width,
-            height: height,
-            fps: fps,
-            duration: duration,
-            videos: layers
-                .flatMap { $0.flattened }
-                .filter { $0.kind == .video || $0.kind == .audio }
-                .map { VideoKey(id: $0.id, media: $0.media, start: $0.start, duration: $0.duration, sourceIn: $0.sourceIn, muted: $0.muted, volume: $0.volume) }
-                .sorted { $0.id.uuidString < $1.id.uuidString }
-        )
+        // Built step by step so the compiler doesn't time out working out the types.
+        var keys: [VideoKey] = []
+        for layer in layers {
+            for item in layer.flattened where item.kind == .video || item.kind == .audio {
+                let key = VideoKey(
+                    id: item.id,
+                    media: item.media,
+                    start: item.start,
+                    duration: item.duration,
+                    sourceIn: item.sourceIn,
+                    muted: item.muted,
+                    volume: item.volume)
+                keys.append(key)
+            }
+        }
+        keys.sort { (a: VideoKey, b: VideoKey) -> Bool in a.id.uuidString < b.id.uuidString }
+        return StructureKey(width: width, height: height, fps: fps, duration: duration, videos: keys)
     }
 }
