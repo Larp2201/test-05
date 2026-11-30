@@ -466,7 +466,6 @@ enum Renderer {
     /// so layer Y positions (top-left origin) are flipped in LayerGeometry.
     static func compose(_ s: RenderSnapshot, time: Double, videoFrame: (UUID) -> CIImage?) -> CIImage {
         let canvasRect = CGRect(origin: .zero, size: s.canvas)
-        let canvasHeight = Double(s.canvas.height)
         var output = CIImage(color: s.background).cropped(to: canvasRect)
 
         if let bg = s.backgroundImage, !bg.extent.isEmpty, !bg.extent.isInfinite {
